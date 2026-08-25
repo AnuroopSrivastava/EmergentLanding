@@ -39,8 +39,8 @@
 .weekly-wrap { left: 105px; top: 190px; }
 .mini-card { top: 112px; right: 110px; }
 .expense-card { top: 130px; right: 78px; }
-.hero-copy { top: 319px; }
-.hero-copy p { margin-top: 15px; }
-.hero-copy p { position: relative; z-index: 2; width: fit-content; max-width: calc(100% - 28px); padding: 1px 7px; background: rgba(249,249,255,.72); border-radius: 5px; }
+.hero-copy { top: 319px; isolation: isolate; }
+.hero-copy p { position: relative; z-index: 2; width: fit-content; max-width: calc(100% - 28px); margin-top: 15px; padding: 1px 7px; background: rgba(249,249,255,.72); border-radius: 5px; }
+.hero-copy::before { content: ''; position: absolute; z-index: -1; left: -8%; right: -8%; top: 54px; bottom: -48px; background: radial-gradient(ellipse 62% 58% at 50% 46%, rgba(249,249,255,.94) 0%, rgba(249,249,255,.78) 32%, rgba(249,249,255,.42) 62%, rgba(249,249,255,0) 88%); filter: blur(24px); pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 74%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 74%, transparent 100%); }
 @media (max-width: 700px) { .site-header { padding: 14px; }.nav-pill { gap: 0; width: 34px; overflow: hidden; left: auto; right: 63px; transform: none; }.nav-pill a { display: none; }.nav-pill a:first-child { display: block; padding: 7px 10px; font-size: 0; }.nav-pill a:first-child::after { content: '⌂'; font-size: 13px; }.contact-button { padding: 8px 11px; }.visual-stage { transform: translateX(-50%) scale(.62); transform-origin: top center; top: 72px; }.glass-frame { top: 122px; width: 90vw; height: 300px; border-radius: 35px; }.hero-copy { top: 402px; }.hero-copy h1 { font-size: clamp(48px, 13vw, 70px); line-height: .95; transform: scaleX(.84); }.hero-copy p { padding: 0 18px; font-size: 10px; }.desktop-break { display: none; }.cta-row { margin-top: 20px; }.cta-row button { height: 37px; min-width: 112px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
