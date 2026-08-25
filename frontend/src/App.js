@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import "./App.css";
 
 const navItems = ["Home", "About", "Features", "Pricing", "Blog", "Careers"];
@@ -12,7 +12,25 @@ function Logo() {
   );
 }
 
-function Header() {
+function ThemeToggle({ dark, onToggle }) {
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={onToggle}
+      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-pressed={dark}
+      data-testid="theme-toggle"
+    >
+      <span className={`theme-toggle-icon ${dark ? "is-dark" : ""}`} aria-hidden="true">
+        <span className="tt-moon" />
+        <span className="tt-sun" />
+      </span>
+    </button>
+  );
+}
+
+function Header({ dark, onToggleTheme }) {
   return (
     <header className="site-header" data-testid="main-header">
       <Logo />
@@ -23,14 +41,17 @@ function Header() {
           </a>
         ))}
       </nav>
-      <a className="contact-button" href="#contact" data-testid="contact-button">Contact us</a>
+      <div className="header-actions">
+        <ThemeToggle dark={dark} onToggle={onToggleTheme} />
+        <a className="contact-button" href="#contact" data-testid="contact-button">Contact us</a>
+      </div>
     </header>
   );
 }
 
 function PhoneMockup() {
   return (
-    <div className="phone-glow" data-testid="phone-glow">
+    <div className="phone-glow parallax-item" data-parallax="0.6" data-testid="phone-glow">
       <div className="phone" data-testid="phone-mockup">
         <div className="phone-screen" data-testid="phone-screen">
           <div className="phone-pill" data-testid="phone-label">JOIN THE FUTURE</div>
@@ -45,7 +66,7 @@ function PhoneMockup() {
 
 function BalanceCard() {
   return (
-    <div className="finance-card balance-card" data-testid="balance-card">
+    <div className="finance-card balance-card parallax-item" data-parallax="2.4" data-testid="balance-card">
       <span className="card-kicker">Your Balance</span>
       <strong>$80<span className="obscured">...</span></strong>
       <span className="gain">+20.8%</span>
@@ -55,7 +76,7 @@ function BalanceCard() {
 
 function WeeklyCard() {
   return (
-    <div className="weekly-wrap" data-testid="weekly-spend-card">
+    <div className="weekly-wrap parallax-item" data-parallax="3" data-testid="weekly-spend-card">
       <div className="finance-card weekly-card">$27.40K <span>/ week</span></div>
       <div className="pay-chip" data-testid="pay-chip">Pay</div>
     </div>
@@ -65,7 +86,7 @@ function WeeklyCard() {
 function ExpenseCard() {
   const bars = [44, 67, 58, 76, 52, 70, 40];
   return (
-    <div className="finance-card expense-card" data-testid="expense-card">
+    <div className="finance-card expense-card parallax-item" data-parallax="2.6" data-testid="expense-card">
       <div className="expense-top"><span>Total expenses</span><span className="tiny-dots">•••</span></div>
       <strong>$6,850</strong>
       <div className="bar-chart" data-testid="expense-chart">
@@ -76,6 +97,31 @@ function ExpenseCard() {
 }
 
 function Hero() {
+  const stageRef = useRef(null);
+  const rafRef = useRef(0);
+
+  const handleMove = useCallback((event) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      stage.style.setProperty("--px", nx.toFixed(3));
+      stage.style.setProperty("--py", ny.toFixed(3));
+    });
+  }, []);
+
+  const handleLeave = useCallback(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    stage.style.setProperty("--px", "0");
+    stage.style.setProperty("--py", "0");
+  }, []);
+
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
   return (
     <main className="hero" id="home" data-testid="hero-section">
       <div className="light light-top" /><div className="light light-cyan" />
@@ -83,8 +129,15 @@ function Hero() {
       <div className="light light-center" />
       <div className="streak streak-one" /><div className="streak streak-two" />
       <div className="glass-frame" data-testid="glass-frame" />
-      <div className="visual-stage" data-testid="visual-stage">
-        <BalanceCard /><WeeklyCard /><div className="mini-card" data-testid="mini-amount-card">+ $240.5</div>
+      <div
+        className="visual-stage"
+        data-testid="visual-stage"
+        ref={stageRef}
+        onMouseMove={handleMove}
+        onMouseLeave={handleLeave}
+      >
+        <BalanceCard /><WeeklyCard />
+        <div className="mini-card parallax-item" data-parallax="3.4" data-testid="mini-amount-card">+ $240.5</div>
         <PhoneMockup /><ExpenseCard />
       </div>
       <section className="hero-copy" aria-labelledby="hero-headline">
@@ -100,5 +153,20 @@ function Hero() {
 }
 
 export default function App() {
-  return <div className="app-shell"><Header /><Hero /></div>;
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const stored = window.localStorage.getItem("nefin-theme");
+    if (stored === "dark") setDark(true);
+  }, []);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem("nefin-theme", dark ? "dark" : "light");
+  }, [dark]);
+  return (
+    <div className={`app-shell ${dark ? "dark" : ""}`} data-testid="app-shell">
+      <Header dark={dark} onToggleTheme={() => setDark((v) => !v)} />
+      <Hero />
+    </div>
+  );
 }
