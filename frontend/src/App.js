@@ -6,7 +6,7 @@ const navItems = ["Home", "About", "Features", "Pricing", "Blog", "Careers"];
 function Logo() {
   return (
     <a className="logo" href="#home" data-testid="brand-logo" aria-label="NEFIN home">
-      <span className="logo-mark" aria-hidden="true"><i /><i /><i /></span>
+      <span className="logo-mark" aria-hidden="true"><i /></span>
       <span>NEFIN</span>
     </a>
   );
