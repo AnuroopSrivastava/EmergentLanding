@@ -1,0 +1,104 @@
+import React from "react";
+import "./App.css";
+
+const navItems = ["Home", "About", "Features", "Pricing", "Blog", "Careers"];
+
+function Logo() {
+  return (
+    <a className="logo" href="#home" data-testid="brand-logo" aria-label="NEFIN home">
+      <span className="logo-mark" aria-hidden="true"><i /><i /><i /></span>
+      <span>NEFIN</span>
+    </a>
+  );
+}
+
+function Header() {
+  return (
+    <header className="site-header" data-testid="main-header">
+      <Logo />
+      <nav className="nav-pill" aria-label="Main navigation" data-testid="main-navigation">
+        {navItems.map((item, index) => (
+          <a className={index === 0 ? "active" : ""} href={`#${item.toLowerCase()}`} key={item} data-testid={`nav-link-${item.toLowerCase()}`}>
+            {index === 0 && <span className="nav-dot" aria-hidden="true" />}{item}
+          </a>
+        ))}
+      </nav>
+      <a className="contact-button" href="#contact" data-testid="contact-button">Contact us</a>
+    </header>
+  );
+}
+
+function PhoneMockup() {
+  return (
+    <div className="phone-glow" data-testid="phone-glow">
+      <div className="phone" data-testid="phone-mockup">
+        <div className="phone-screen" data-testid="phone-screen">
+          <div className="phone-pill" data-testid="phone-label">JOIN THE FUTURE</div>
+          <div className="phone-symbol" aria-hidden="true">
+            <span className="symbol-ring" /><span className="symbol-core" /><span className="symbol-cut" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BalanceCard() {
+  return (
+    <div className="finance-card balance-card" data-testid="balance-card">
+      <span className="card-kicker">Your Balance</span>
+      <strong>$80<span className="obscured">...</span></strong>
+      <span className="gain">+20.8%</span>
+    </div>
+  );
+}
+
+function WeeklyCard() {
+  return (
+    <div className="weekly-wrap" data-testid="weekly-spend-card">
+      <div className="finance-card weekly-card">$27.40K <span>/ week</span></div>
+      <div className="pay-chip" data-testid="pay-chip">Pay</div>
+    </div>
+  );
+}
+
+function ExpenseCard() {
+  const bars = [44, 67, 58, 76, 52, 70, 40];
+  return (
+    <div className="finance-card expense-card" data-testid="expense-card">
+      <div className="expense-top"><span>Total expenses</span><span className="tiny-dots">•••</span></div>
+      <strong>$6,850</strong>
+      <div className="bar-chart" data-testid="expense-chart">
+        {bars.map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  return (
+    <main className="hero" id="home" data-testid="hero-section">
+      <div className="light light-top" /><div className="light light-cyan" />
+      <div className="light light-left" /><div className="light light-right" />
+      <div className="light light-center" />
+      <div className="streak streak-one" /><div className="streak streak-two" />
+      <div className="glass-frame" data-testid="glass-frame" />
+      <div className="visual-stage" data-testid="visual-stage">
+        <BalanceCard /><WeeklyCard /><div className="mini-card" data-testid="mini-amount-card">+ $240.5</div>
+        <PhoneMockup /><ExpenseCard />
+      </div>
+      <section className="hero-copy" aria-labelledby="hero-headline">
+        <h1 id="hero-headline" data-testid="hero-headline"><span>SMARTER FINANCE</span><b>MADE SIMPLE</b></h1>
+        <p data-testid="hero-description">A complete platform for managing spend, payments, investments, and<br className="desktop-break" /> forecasting—all in one place.</p>
+        <div className="cta-row" data-testid="hero-cta-group">
+          <button className="primary-cta" type="button" data-testid="hero-get-started-button">Get started <span>→</span></button>
+          <button className="secondary-cta" type="button" data-testid="hero-download-button">Download now</button>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default function App() {
+  return <div className="app-shell"><Header /><Hero /></div>;
+}

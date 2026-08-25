@@ -1,0 +1,59 @@
+{
+  "app_name": "NEFIN Landing Page",
+  "app_type": "landing_page",
+  "design_context": "Marketing / Fintech Hero Landing Page Recreation",
+  "archetype": "LUXURY & ELECTRIC FINTECH (Archetype 5 / 7)",
+  "typography": {
+    "heading_font": "Outfit, sans-serif",
+    "body_font": "Plus Jakarta Sans, sans-serif",
+    "weights": {
+      "light": "font-light",
+      "normal": "font-normal",
+      "medium": "font-medium",
+      "semibold": "font-semibold",
+      "bold": "font-bold",
+      "black": "font-black"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-none font-black",
+      "subtitle": "text-lg sm:text-xl text-slate-300 leading-relaxed",
+      "body": "text-base text-slate-400"
+    }
+  },
+  "colors": {
+    "background": "#07090E",
+    "surface": "#121722",
+    "primary": "#3B82F6",
+    "accent_emerald": "#10B981",
+    "accent_purple": "#8B5CF6",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#94A3B8",
+    "border_color": "rgba(255, 255, 255, 0.1)"
+  },
+  "visual_enhancers": {
+    "glass_morphism": "backdrop-blur-2xl bg-black/40 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.37)]",
+    "glow_effects": "shadow-[0_0_50px_rgba(59,130,246,0.15)]",
+    "radial_gradients": "bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-[#07090E] to-[#07090E]"
+  },
+  "component_path": "/app/frontend/src/App.js",
+  "components_used": [
+    "Navbar",
+    "HeroSection",
+    "SmartphoneCenterpiece",
+    "FloatingFinancialCards",
+    "FooterCTA"
+  ],
+  "image_urls": [
+    {
+      "category": "hero_fintech_mockup",
+      "url": "https://images.pexels.com/photos/34518920/pexels-photo-34518920.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Futuristic mobile dashboard trading chart background reference"
+    }
+  ],
+  "accessibility_and_testing": {
+    "data_testids_required": true,
+    "contrast_ratio": "WCAG AA compliant (> 4.5:1 for body text, > 3:1 for large text)",
+    "prefers_reduced_motion": "respected"
+  },
+  "instructions_to_main_agent": "Reconstruct the futuristic premium fintech hero landing page for NEFIN matching exact copy: NEFIN, Home, About, Features, Pricing, Blog, Careers, Contact us, JOIN THE FUTURE, SMARTER FINANCE, MADE SIMPLE, A complete platform for managing spend, payments, investments, and forecasting—all in one place., Get started →, Download now, Your Balance, $80..., +20.8%, $27.40K / week, Pay, Total expenses, $6,850, + $240.5. Include floating balance and stats cards around the smartphone centerpiece with subtle animations."
+}
