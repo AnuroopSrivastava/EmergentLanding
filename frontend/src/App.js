@@ -35,6 +35,12 @@ function ThemeToggle({ dark, onToggle }) {
 }
 
 function Header({ dark, onToggleTheme }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
   return (
     <header className="site-header" data-testid="main-header">
       <Logo />
@@ -48,6 +54,41 @@ function Header({ dark, onToggleTheme }) {
       <div className="header-actions">
         <ThemeToggle dark={dark} onToggle={onToggleTheme} />
         <a className="contact-button" href="#contact" data-testid="contact-button">Contact us</a>
+        <button
+          type="button"
+          className={`mobile-nav-toggle ${menuOpen ? "is-open" : ""}`}
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav-panel"
+          data-testid="mobile-nav-toggle"
+        >
+          <span /><span /><span />
+        </button>
+      </div>
+      <div
+        id="mobile-nav-panel"
+        className={`mobile-nav-panel ${menuOpen ? "is-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        data-testid="mobile-nav-panel"
+        onClick={() => setMenuOpen(false)}
+      >
+        <nav className="mobile-nav-list" onClick={(e) => e.stopPropagation()} aria-label="Mobile main navigation">
+          {navItems.map((item, index) => (
+            <a
+              className={index === 0 ? "active" : ""}
+              href={`#${item.toLowerCase()}`}
+              key={item}
+              onClick={() => setMenuOpen(false)}
+              data-testid={`mobile-nav-link-${item.toLowerCase()}`}
+            >
+              {item}
+            </a>
+          ))}
+          <a className="mobile-nav-contact" href="#contact" onClick={() => setMenuOpen(false)} data-testid="mobile-nav-contact">Contact us</a>
+        </nav>
       </div>
     </header>
   );
