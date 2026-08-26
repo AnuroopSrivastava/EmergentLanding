@@ -5,9 +5,13 @@ const navItems = ["Home", "About", "Features", "Pricing", "Blog", "Careers"];
 
 function Logo() {
   return (
-    <a className="logo" href="#home" data-testid="brand-logo" aria-label="NEFIN home">
-      <span className="logo-mark" aria-hidden="true"><i /></span>
-      <span>NEFIN</span>
+    <a className="logo" href="#home" data-testid="brand-logo" aria-label="MyFinanceOS home">
+      <span className="logo-mark" aria-hidden="true">
+        <span className="mark-halo" />
+        <i />
+        <span className="mark-shine" />
+      </span>
+      <span>MyFinanceOS</span>
     </a>
   );
 }
@@ -77,8 +81,10 @@ function BalanceCard() {
 function WeeklyCard() {
   return (
     <div className="weekly-wrap parallax-item" data-parallax="3" data-testid="weekly-spend-card">
-      <div className="finance-card weekly-card">$27.40K <span>/ week</span></div>
-      <div className="pay-chip" data-testid="pay-chip">Pay</div>
+      <div className="finance-card weekly-card">
+        <span className="weekly-amount">$27.40K <span className="weekly-per">/ week</span></span>
+        <span className="pay-chip" data-testid="pay-chip">Pay</span>
+      </div>
     </div>
   );
 }
@@ -124,6 +130,7 @@ function Hero() {
 
   return (
     <main className="hero" id="home" data-testid="hero-section">
+      <div className="hero-glare" aria-hidden="true" />
       <div className="light light-top" /><div className="light light-cyan" />
       <div className="light light-left" /><div className="light light-right" />
       <div className="light light-center" />
@@ -137,7 +144,10 @@ function Hero() {
         onMouseLeave={handleLeave}
       >
         <BalanceCard /><WeeklyCard />
-        <div className="mini-card parallax-item" data-parallax="3.4" data-testid="mini-amount-card">+ $240.5</div>
+        <div className="finance-card mini-card parallax-item" data-parallax="3.4" data-testid="mini-amount-card">
+          <span className="card-kicker">Dividend</span>
+          <strong>+ $240.5</strong>
+        </div>
         <PhoneMockup /><ExpenseCard />
       </div>
       <section className="hero-copy" aria-labelledby="hero-headline">
