@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only visual/DOM testing of the MyFinanceOS hero landing page across 7 viewports (876x618, 1440x900, 1024x768, 1024x600, 768x1024, 390x844, 360x640) using Playwright + JS bounding-rect/hit-test analysis. Bug 1 (no-scroll hero + CTA visibility) PASSES on every viewport tested. Bug 2 (Dividend mini-card at least half visible) PASSES on all desktop/tablet-portrait/laptop widths but FAILS completely on mobile widths (<=700px), where the card is 100% occluded by the phone mockup. Regression checks (logo, 6 nav items, phone label, floating cards, headline, bold description, theme toggle) all pass on desktop; on mobile three of the four floating cards are hidden behind the phone.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "mini-amount-card (Dividend / + $240.5)", "issue": "On viewports <=700px wide (tested 390x844 and 360x640) the card is entirely behind the phone: its bounding rect is 100% inside the phone-mockup rect and elementFromPoint at 5 sample points returns 'phone-screen' for all of them (hit fraction 0.0). 0% of the text is visible, so the reported Bug 2 is NOT fixed on mobile.", "selector": "[data-testid=\"mini-amount-card\"]", "priority": "HIGH"},
+      {"component": "balance-card / weekly-spend-card / pay-chip", "issue": "Same mobile regression: at 390x844 balance-card hit fraction is 0.0 (fully behind phone-screen) and weekly-spend-card only 0.2 (mostly behind expense-card/phone). Screenshot confirms only the $6,850 expense card is visible on mobile, so the mobile composition loses 3 of 4 floating cards.", "selector": "[data-testid=\"balance-card\"], [data-testid=\"weekly-spend-card\"], [data-testid=\"pay-chip\"]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Desktop 1440x900 / 876x618 / 1440-wide dark", "issues": ["Hero content occupies only the top ~63% of the viewport; the bottom ~330px below the CTA row is completely empty gradient, so the composition is visually top-heavy after the 100vh no-scroll fix (verify against reference design intent).", "The 'SMARTER FINANCE' headline overlaps the phone body and the $27.40K / expense cards; on the light theme the light-purple headline over the white expense card reduces legibility of both."]},
+      {"screen": "Mobile 390x844", "issues": ["Large empty gradient area (~250px) below the CTA buttons.", "Nav pill collapses to a single home glyph (other 5 links are display:none) — links exist in DOM but are unreachable on mobile; no hamburger/menu alternative provided."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix mobile occlusion of mini-amount-card: root cause is `.visual-stage { width: 650px; max-width: 100% }`. On a 390px viewport the stage collapses to 390px while the phone keeps its fixed 308px width, so edge-anchored cards (`.mini-card { right: 50px }`, `.balance-card { left: 120px }`, `.weekly-wrap { left: 105px }`) land on top of / inside the phone. Since the mobile media query already applies `scale(.62)` to the stage, keep the stage at its intrinsic 650px width on mobile (e.g. `width: 650px; max-width: none;` inside the <=700px query, or scale by viewport ratio) so the relative card layout is preserved.",
+    "Also raise .mini-card z-index above .phone-glow (currently mini z-index 3 vs phone-glow z-index 5) so the card is drawn over the phone edge instead of under it — at 1024x600 one of five hit-test points on the mini-card already resolves to phone-glow.",
+    "Optional design: reduce the large empty space below the CTA row (vertically center hero content within 100vh) and add a mobile nav menu for the 5 hidden nav links."
+  ],
+  "critical_code_review_comments": [
+    "App.css is a single 118-line file with extremely long single-line rules and a duplicated override block (lines 35-43 vs 56-58 vs 74-77 redefine .balance-card/.mini-card/.weekly-wrap positions three times). This is why viewport regressions keep recurring — consolidate the floating-card positioning into one place instead of layered overrides.",
+    "Floating-card positions use absolute pixel offsets against a stage whose width is viewport-dependent (max-width: 100%); use percentage offsets or a fixed-width scaled stage to make the composition resolution-independent."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (no backend)", "frontend": "Bug1: 5/5 viewports PASS. Bug2: 5/7 viewports PASS (both mobile widths FAIL). Regression: desktop 100% PASS, mobile floating cards FAIL."},
+  "seed_data_creation": "None required",
+  "should_call_test_agent_after_fix": true,
+  "should_main_agent_self_test": false,
+  "test_credentials": "Not applicable — no auth in this app",
+  "context_for_next_testing_agent": "Test method: Playwright, set_viewport_size, reload, wait 1.5s, then evaluate getBoundingClientRect for [data-testid=hero-get-started-button], [data-testid=hero-download-button], [data-testid=mini-amount-card], [data-testid=phone-mockup] plus document.elementFromPoint hit-testing at 5 fractional points inside each card to measure real (not just geometric) occlusion. Confirmed values: all viewports have documentElement.scrollHeight == innerHeight (scrollMax 0) and CTA bottom well inside viewport (563px @ innerH 618). Theme toggle flips 'app-shell' -> 'app-shell dark' and back correctly. Only remaining defect after re-fix to verify: mobile (<=700px) card occlusion.",
+  "rca_of_the_issue": "`.visual-stage` is declared `width: 650px; max-width: 100%`. Below 650px viewport width the stage shrinks to the viewport width, but the phone mockup inside it keeps a fixed 308px width and is centered with left:50%. All floating cards are anchored to the stage edges with fixed px offsets (mini-card right:50px, balance-card left:120px, weekly-wrap left:190/105px), so as the stage narrows those anchors move inward and end up inside the phone silhouette. The mobile media query's scale(.62) shrinks everything uniformly but cannot recover the lost relative spacing. Additionally .mini-card z-index:3 is below .phone-glow z-index:5, so even partial overlap renders the card underneath the phone."
+}

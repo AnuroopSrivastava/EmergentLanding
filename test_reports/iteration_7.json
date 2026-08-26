@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only re-verification of Bug 1 (no-scroll hero) and Bug 2 (Dividend mini-card visible outside phone silhouette) across the 7 requested viewports (876x618, 1440x900, 1024x768, 1024x600, 768x1024, 390x844, 360x640) using measured getBoundingClientRect + document.elementFromPoint hit-testing. Both bugs now PASS on ALL viewports, including the previously failing mobile 390x844 and 360x640. Regression checks on logo, headline, description weight, theme toggle, and the 5 floating cards also pass.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Hero visual - mobile 390x844 / 360x640", "issues": ["Cosmetic only: the Dividend mini-card label wraps/renders as '+ $240. 5' at 0.55 scale (74px card width) making the amount look split; consider slightly wider mini-card or nowrap on the amount."]},
+      {"screen": "Hero visual - all viewports", "issues": ["Balance card center hit-test resolves to '.phone-screen' (card center overlaps phone), but the card is still partially visible (left portion + '$80..' amount) so this matches the intended layered design; noting only in case full visibility was expected."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The @media (max-width: 700px) fix relies on multiple !important overrides on .visual-stage (width/max-width). Works, but consider a scoped stage wrapper with a CSS var for stage width to avoid !important escalation in future breakpoints."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "should_call_test_agent_after_fix": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Measured results per viewport: noScroll=True everywhere (scrollHeight == innerHeight); both CTA bottoms within viewport (563px on desktop/tablet, 547px @390x844, 542px @360x640). Bug 2 metrics: desktop/tablet card w=135, visibleOutside=124 (>=67 required); mobile 390x844 card x=274 w=74 right=348 vs phone.right=280 -> visibleOutside=68 (>=37); 360x640 card right=333 vs phone.right=265 -> visibleOutside=68. Hit-test: 5/5 fractional sample points on the mini-card resolve to non-phone elements on all 7 viewports. On mobile, weekly-spend-card, pay-chip, expense-card, mini-amount-card all hit-test to 'self'; balance-card center hits '.phone-screen' by design. Theme toggle: app-shell class '' -> 'dark' -> '' correctly. Logo='MyFinanceOS', headline='SMARTER FINANCE MADE SIMPLE', hero-description font-weight=700. No console errors observed.",
+  "rca_of_the_issue": "Iteration 6 mobile failure was caused by .visual-stage collapsing to viewport width, which moved edge-anchored cards inside the phone rect. Forcing width:650px !important with transform: translateX(-50%) scale(.55) preserves the intrinsic stage geometry and scales it uniformly, restoring the card-to-phone offsets (verified: ~92% of mini-card width lies outside the phone rect on mobile)."
+}
